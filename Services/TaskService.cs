@@ -20,6 +20,7 @@ public interface ITaskService
     Task<TaskDto?> UpdateTaskAsync(int id, UpdateTaskDto updateDto);
     Task<bool> DeleteTaskAsync(int id);
     Task<IEnumerable<TaskDto>> GetTasksByStatusAsync(TaskStatus status);
+    Task<IEnumerable<TaskDto>> GetTasksByPriorityAsync(Priority priority);
 }
 
 /// <summary>
@@ -57,7 +58,7 @@ public class TaskService : ITaskService
 
     public async Task<TaskDto?> GetTaskByIdAsync(int id)
     {
-        var task = await _context.Tasks.FindAsync(id);
+        var task = await _context.Tasks.FindAsync(id).ConfigureAwait(false);
         return task == null ? null : MapToDto(task);
     }
 
@@ -133,6 +134,14 @@ public class TaskService : ITaskService
         // Example of LINQ filtering - similar to JS .filter()
         return await _context.Tasks
             .Where(t => t.Status == status)
+            .Select(t => MapToDto(t))
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<TaskDto>> GetTasksByPriorityAsync(Priority priority)
+    {
+        return await _context.Tasks
+            .Where(t => t.Priority == priority)
             .Select(t => MapToDto(t))
             .ToListAsync();
     }

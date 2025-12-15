@@ -3,11 +3,12 @@
 ## 🔄 JavaScript/TypeScript ↔️ C# Comparison
 
 ### Async/Await
+
 ```javascript
 // JavaScript
 async function getData() {
-    const data = await fetch('/api');
-    return data.json();
+  const data = await fetch("/api");
+  return data.json();
 }
 ```
 
@@ -21,18 +22,19 @@ public async Task<DataDto> GetData()
 ```
 
 ### Array Methods ↔️ LINQ
+
 ```javascript
 // JavaScript - filter
-const completed = tasks.filter(t => t.status === 'done');
+const completed = tasks.filter((t) => t.status === "done");
 
 // JavaScript - map
-const titles = tasks.map(t => t.title);
+const titles = tasks.map((t) => t.title);
 
 // JavaScript - find
-const task = tasks.find(t => t.id === 5);
+const task = tasks.find((t) => t.id === 5);
 
 // JavaScript - some
-const hasHighPriority = tasks.some(t => t.priority === 'high');
+const hasHighPriority = tasks.some((t) => t.priority === "high");
 ```
 
 ```csharp
@@ -50,10 +52,11 @@ var hasHighPriority = tasks.Any(t => t.Priority == Priority.High);
 ```
 
 ### Promises ↔️ Task
+
 ```javascript
 // JavaScript
-const promise = fetch('/api');
-promise.then(data => console.log(data));
+const promise = fetch("/api");
+promise.then((data) => console.log(data));
 ```
 
 ```csharp
@@ -64,16 +67,17 @@ Console.WriteLine(data);
 ```
 
 ### Class & Interface
+
 ```typescript
 // TypeScript
 interface IUserService {
-    getUser(id: number): Promise<User>;
+  getUser(id: number): Promise<User>;
 }
 
 class UserService implements IUserService {
-    async getUser(id: number): Promise<User> {
-        // implementation
-    }
+  async getUser(id: number): Promise<User> {
+    // implementation
+  }
 }
 ```
 
@@ -98,6 +102,7 @@ public class UserService : IUserService
 ### Dependency Injection
 
 **Angular:**
+
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class TaskService { }
@@ -106,6 +111,7 @@ constructor(private taskService: TaskService) { }
 ```
 
 **C#:**
+
 ```csharp
 // Program.cs
 builder.Services.AddScoped<ITaskService, TaskService>();
@@ -119,24 +125,26 @@ public TasksController(ITaskService taskService)
 
 ### HTTP Attributes
 
-| HTTP Method | .NET Attribute | Express.js |
-|------------|---------------|------------|
-| GET | `[HttpGet]` | `app.get()` |
-| POST | `[HttpPost]` | `app.post()` |
-| PUT | `[HttpPut]` | `app.put()` |
-| DELETE | `[HttpDelete]` | `app.delete()` |
-| PATCH | `[HttpPatch]` | `app.patch()` |
+| HTTP Method | .NET Attribute | Express.js     |
+| ----------- | -------------- | -------------- |
+| GET         | `[HttpGet]`    | `app.get()`    |
+| POST        | `[HttpPost]`   | `app.post()`   |
+| PUT         | `[HttpPut]`    | `app.put()`    |
+| DELETE      | `[HttpDelete]` | `app.delete()` |
+| PATCH       | `[HttpPatch]`  | `app.patch()`  |
 
 ### Route Parameters
 
 **Express:**
+
 ```javascript
-app.get('/api/tasks/:id', (req, res) => {
-    const id = req.params.id;
+app.get("/api/tasks/:id", (req, res) => {
+  const id = req.params.id;
 });
 ```
 
 **C#:**
+
 ```csharp
 [HttpGet("{id}")]
 public async Task<ActionResult> GetTask(int id)
@@ -148,13 +156,15 @@ public async Task<ActionResult> GetTask(int id)
 ### Query Parameters
 
 **Express:**
+
 ```javascript
-app.get('/api/tasks', (req, res) => {
-    const status = req.query.status;
+app.get("/api/tasks", (req, res) => {
+  const status = req.query.status;
 });
 ```
 
 **C#:**
+
 ```csharp
 [HttpGet]
 public async Task<ActionResult> GetTasks([FromQuery] string? status)
@@ -166,13 +176,15 @@ public async Task<ActionResult> GetTasks([FromQuery] string? status)
 ### Request Body
 
 **Express:**
+
 ```javascript
-app.post('/api/tasks', (req, res) => {
-    const data = req.body;
+app.post("/api/tasks", (req, res) => {
+  const data = req.body;
 });
 ```
 
 **C#:**
+
 ```csharp
 [HttpPost]
 public async Task<ActionResult> CreateTask([FromBody] CreateTaskDto dto)
@@ -183,35 +195,47 @@ public async Task<ActionResult> CreateTask([FromBody] CreateTaskDto dto)
 
 ## 📦 Common NuGet Packages
 
-| Package | Purpose | npm equivalent |
-|---------|---------|----------------|
-| `Swashbuckle.AspNetCore` | API documentation | swagger-ui-express |
-| `Microsoft.EntityFrameworkCore` | ORM | Prisma, TypeORM |
-| `AutoMapper` | Object mapping | - |
-| `FluentValidation` | Validation | Joi, Yup, Zod |
-| `MediatR` | CQRS/Mediator pattern | - |
-| `Serilog` | Logging | Winston, Pino |
-| `xUnit` | Testing | Jest, Mocha |
+| Package                         | Purpose               | npm equivalent     |
+| ------------------------------- | --------------------- | ------------------ |
+| `Swashbuckle.AspNetCore`        | API documentation     | swagger-ui-express |
+| `Microsoft.EntityFrameworkCore` | ORM                   | Prisma, TypeORM    |
+| `AutoMapper`                    | Object mapping        | -                  |
+| `FluentValidation`              | Validation            | Joi, Yup, Zod      |
+| `MediatR`                       | CQRS/Mediator pattern | -                  |
+| `Serilog`                       | Logging               | Winston, Pino      |
+| `xUnit`                         | Testing               | Jest, Mocha        |
 
 ## 🔑 Key C# Syntax
 
 ### Null Handling
+
 ```csharp
 // Nullable types
-string? name = null;              // Can be null
-string name = "John";             // Cannot be null
+string? name = null;              // Can be null. The ? after string makes it a nullable reference type.
+                                  // The compiler will warn you if you try to use it without checking for null first
+string name = "John";             // Cannot be null. The plain string (without ?) is a non-nullable reference type
 
 // Null coalescing
 string display = name ?? "Unknown";
 
 // Null conditional
-var length = name?.Length;
+var length = name?.Length;        // This is an operator that safely accesses members when the object might be nul
 
 // Null forgiving operator (use carefully!)
 var upper = name!.ToUpper();
+// What it does:
+    // Suppresses compiler warnings about potential null references
+    // Forces the compiler to treat name as non-null
+    // Does NOT check for null at runtime - it's purely a compile-time instruction
+    // You take full responsibility for ensuring it's not null
+// When to use:
+    // Option 1: Null conditional with fallback
+    // Option 2: Explicit null check
+    // Option 3: Guard clause
 ```
 
 ### String Interpolation
+
 ```csharp
 // Similar to template literals
 var name = "John";
@@ -220,6 +244,7 @@ var complex = $"Result: {1 + 1}";
 ```
 
 ### Collection Initialization
+
 ```csharp
 // List
 var list = new List<string> { "a", "b", "c" };
@@ -233,19 +258,40 @@ var dict = new Dictionary<string, int>
 
 // Array
 var array = new[] { 1, 2, 3 };
+
+### List vs Array in C#:
+// Array - fixed size, faster access
+string[] array = { "a", "b", "c" };        // Can't add/remove items
+array[0] = "changed";                       // Can modify existing items
+
+// List - dynamic size, more methods
+var list = new List<string> { "a", "b", "c" };   // Can add/remove items
+list.Add("d");                                    // Dynamic size
+
+// Bottom line: List<T> is your go-to collection type in C# - it's like JavaScript arrays but with type safety and rich methods!
+
 ```
 
 ### Lambda Expressions
+
 ```csharp
 // Similar to arrow functions
 Func<int, int> square = x => x * x;
 Func<int, int, int> add = (a, b) => a + b;
+
+// Func<int, int> square = x => x * x;
+// //   ↑      ↑           ↑      ↑
+// //   │      │           │      └─ Function body (return x * x)
+// //   │      │           └─ Parameter name
+// //   │      └─ Return type (int)
+// //   └─ Input parameter type (int)
 
 // With LINQ
 var result = tasks.Where(t => t.Status == TaskStatus.Done);
 ```
 
 ### Properties (Auto-implemented)
+
 ```csharp
 // Getter and setter
 public string Name { get; set; }
@@ -263,17 +309,19 @@ public string Name { get; set; } = "Default";
 ## 🗄️ Entity Framework Core Basics
 
 ### DbContext
+
 ```csharp
 public class AppDbContext : DbContext
 {
     public DbSet<Task> Tasks { get; set; }
-    
+
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options) { }
 }
 ```
 
 ### CRUD Operations
+
 ```csharp
 // Create
 var task = new TaskItem { Title = "New Task" };
@@ -294,6 +342,7 @@ await _context.SaveChangesAsync();
 ```
 
 ### Common LINQ Queries
+
 ```csharp
 // Filter
 var completed = await _context.Tasks
@@ -375,6 +424,7 @@ dotnet test
 ## 🐛 Common Mistakes
 
 ### 1. Forgetting await
+
 ```csharp
 // ❌ Wrong - returns Task<List<Task>>, not the data!
 var tasks = GetTasksAsync();
@@ -384,6 +434,7 @@ var tasks = await GetTasksAsync();
 ```
 
 ### 2. Not saving changes
+
 ```csharp
 // ❌ Wrong - changes not saved to database
 task.Title = "Updated";
@@ -394,6 +445,7 @@ await _context.SaveChangesAsync();
 ```
 
 ### 3. Using async void
+
 ```csharp
 // ❌ Wrong - can't be awaited, exceptions not caught
 public async void DoSomething() { }
@@ -403,6 +455,7 @@ public async Task DoSomething() { }
 ```
 
 ### 4. Not using ConfigureAwait in libraries
+
 ```csharp
 // ❌ In library code - can cause deadlocks
 var data = await GetDataAsync();
