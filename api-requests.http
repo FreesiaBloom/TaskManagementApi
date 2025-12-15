@@ -1,0 +1,189 @@
+### Task Management API - Sample Requests
+### Use with REST Client extension in VS Code
+
+@baseUrl = http://localhost:5132
+@contentType = application/json
+
+### Health check (Swagger)
+GET {{baseUrl}}/swagger/index.html
+
+###
+
+### Get all tasks
+GET {{baseUrl}}/api/tasks
+Accept: application/json
+
+###
+
+### Get task by ID
+GET {{baseUrl}}/api/tasks/1
+Accept: application/json
+
+###
+
+### Get tasks by status (Todo)
+GET {{baseUrl}}/api/tasks/status/0
+Accept: application/json
+
+###
+
+### Get tasks by status (InProgress)
+GET {{baseUrl}}/api/tasks/status/1
+Accept: application/json
+
+###
+
+### Get tasks by status (Done)
+GET {{baseUrl}}/api/tasks/status/2
+Accept: application/json
+
+###
+
+### Create a new task (minimum fields)
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Learn LINQ queries",
+  "priority": 2
+}
+
+###
+
+### Create a new task (all fields)
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Master Entity Framework Core",
+  "description": "Learn migrations, relationships, and advanced queries",
+  "status": 0,
+  "priority": 2,
+  "assignedTo": "Me"
+}
+
+###
+
+### Update a task (partial update)
+PUT {{baseUrl}}/api/tasks/1
+Content-Type: {{contentType}}
+
+{
+  "status": 1,
+  "priority": 3
+}
+
+###
+
+### Update task title only
+PUT {{baseUrl}}/api/tasks/2
+Content-Type: {{contentType}}
+
+{
+  "title": "Updated Task Title"
+}
+
+###
+
+### Mark task as complete
+PATCH {{baseUrl}}/api/tasks/1/complete
+Content-Type: {{contentType}}
+
+###
+
+### Delete a task
+DELETE {{baseUrl}}/api/tasks/3
+
+###
+
+### Create multiple tasks (run this several times)
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Review pull request #42",
+  "description": "Check code quality and add comments",
+  "priority": 1,
+  "assignedTo": "DevTeam"
+}
+
+###
+
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Fix authentication bug",
+  "description": "Users can't log in with email",
+  "status": 1,
+  "priority": 3,
+  "assignedTo": "SecurityTeam"
+}
+
+###
+
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Write API documentation",
+  "description": "Document all endpoints with examples",
+  "status": 0,
+  "priority": 1,
+  "assignedTo": "TechWriter"
+}
+
+###
+
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "Optimize database queries",
+  "description": "Add indexes and review N+1 queries",
+  "status": 0,
+  "priority": 2,
+  "assignedTo": "BackendTeam"
+}
+
+###
+
+### Test error cases
+
+### Try to get non-existent task
+GET {{baseUrl}}/api/tasks/999
+Accept: application/json
+
+###
+
+### Try to create task with empty title (should fail validation later)
+POST {{baseUrl}}/api/tasks
+Content-Type: {{contentType}}
+
+{
+  "title": "",
+  "description": "This should fail validation"
+}
+
+###
+
+### Try to update non-existent task
+PUT {{baseUrl}}/api/tasks/999
+Content-Type: {{contentType}}
+
+{
+  "title": "This won't work"
+}
+
+###
+
+### Try to delete non-existent task
+DELETE {{baseUrl}}/api/tasks/999
+
+###
+
+### Notes:
+### - Status: 0=Todo, 1=InProgress, 2=Done, 3=Cancelled
+### - Priority: 0=Low, 1=Medium, 2=High, 3=Critical
+### - Click "Send Request" above each ### to execute
+### - Use Ctrl+Alt+R (or Cmd+Alt+R on Mac) to send request at cursor
