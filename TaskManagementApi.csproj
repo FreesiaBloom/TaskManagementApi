@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <!-- Swagger for API documentation -->
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
     
     <!-- Entity Framework Core for database -->

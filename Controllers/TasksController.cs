@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskManagementApi.Models;
 using TaskManagementApi.Services;
+using TaskManagementApi.Validators;
+using FluentValidation;
 using TaskStatus = TaskManagementApi.Models.TaskStatus;
+using TaskPriority = TaskManagementApi.Models.Priority;
 
 namespace TaskManagementApi.Controllers;
 
@@ -19,13 +22,16 @@ namespace TaskManagementApi.Controllers;
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
+    private readonly IValidator<CreateTaskDto> _createValidator;
+    private readonly IValidator<UpdateTaskDto> _updateValidator;
 
-    // DEPENDENCY INJECTION
-    // The framework automatically provides ITaskService instance
-    // You configured this in Program.cs (we'll create that next)
-    public TasksController(ITaskService taskService)
+    // DEPENDENCY INJECTION  
+    // Manual validation needed for async validators with consistent Problem Details formatting
+    public TasksController(ITaskService taskService, IValidator<CreateTaskDto> createValidator, IValidator<UpdateTaskDto> updateValidator)
     {
         _taskService = taskService;
+        _createValidator = createValidator;
+        _updateValidator = updateValidator;
     }
 
     /// <summary>
@@ -50,17 +56,12 @@ public class TasksController : ControllerBase
     /// Similar to /api/tasks/:id in Express
     /// </summary>
     [HttpGet("{id}")]
+    [ValidateIdAndTaskExistsAttribute]
     public async Task<ActionResult<TaskDto>> GetTaskById(int id)
     {
+        // No need to check if task exists - ValidateIdAndTaskExistsAttribute already verified it!
         var task = await _taskService.GetTaskByIdAsync(id);
-        
-        if (task == null)
-        {
-            // Returns HTTP 404 Not Found
-            return NotFound(new { message = $"Task with ID {id} not found" });
-        }
-
-        return Ok(task);
+        return Ok(task); // task is guaranteed to exist
     }
 
     /// <summary>
@@ -73,6 +74,7 @@ public class TasksController : ControllerBase
     /// - /api/tasks/status/done
     /// </summary>
     [HttpGet("status/{status}")]
+    [ValidateEnumParameterAttribute(typeof(TaskStatus), "status")] 
     public async Task<ActionResult<IEnumerable<TaskDto>>> GetTasksByStatus(TaskStatus status)
     {
         // C# automatically parses the enum from string!
@@ -82,6 +84,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("priority/{priority}")]
+    [ValidateEnumParameterAttribute(typeof(TaskPriority), "priority")] 
     public async Task<ActionResult<IEnumerable<TaskDto>>> GetTasksByPriority(Priority priority)
     {
         var task = await _taskService.GetTasksByPriorityAsync(priority);
@@ -98,25 +101,38 @@ public class TasksController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<TaskDto>> CreateTask([FromBody] CreateTaskDto createDto)
     {
-        // ModelState.IsValid checks if the data is valid
-        // With [ApiController], this happens automatically!
-        if (!ModelState.IsValid)
+        // Manual async validation with consistent Problem Details format
+        var validationResult = await _createValidator.ValidateAsync(createDto);
+        if (!validationResult.IsValid)
         {
-            return BadRequest(ModelState);
+            // Add validation errors to ModelState and use ValidationProblem for consistent format
+            foreach (var error in validationResult.Errors)
+            {
+                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            // ValidationProblem returns the same Problem Details format as ValidationActionFilter
+            return ValidationProblem(ModelState);
         }
-
-        var task = await _taskService.CreateTaskAsync(createDto);
         
-        // CreatedAtAction returns HTTP 201 Created
-        // It includes a Location header pointing to the new resource
-        // First parameter: name of the action to get the resource
-        // Second parameter: route values
-        // Third parameter: the created object
-        return CreatedAtAction(
-            nameof(GetTaskById),      // Will create URL: /api/tasks/{id}
-            new { id = task.Id },     // Route parameters
-            task                       // Response body
-        );
+        try
+        {
+            // CreatedAtAction returns HTTP 201 Created
+            // It includes a Location header pointing to the new resource
+            // First parameter: name of the action to get the resource
+            // Second parameter: route values
+            // Third parameter: the created object
+            var task = await _taskService.CreateTaskAsync(createDto);
+            return CreatedAtAction(
+                nameof(GetTaskById),
+                new { id = task.Id },
+                task
+            );
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Convert business logic exception to proper HTTP response
+            return Conflict(new { message = ex.Message });  // 409 Conflict
+        }
     }
 
     /// <summary>
@@ -127,21 +143,28 @@ public class TasksController : ControllerBase
     /// But here we're doing a partial update (PATCH style) for flexibility
     /// </summary>
     [HttpPut("{id}")]
+    [ValidateIdAndTaskExistsAttribute]
     public async Task<ActionResult<TaskDto>> UpdateTask(int id, [FromBody] UpdateTaskDto updateDto)
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
-        var task = await _taskService.UpdateTaskAsync(id, updateDto);
+        // Manual async validation with context and consistent Problem Details format
+        var validationContext = new ValidationContext<UpdateTaskDto>(updateDto);
+        validationContext.RootContextData["TaskId"] = id; // Pass task ID for business validation
         
-        if (task == null)
+        var validationResult = await _updateValidator.ValidateAsync(validationContext);
+        if (!validationResult.IsValid)
         {
-            return NotFound(new { message = $"Task with ID {id} not found" });
+            // Add validation errors to ModelState and use ValidationProblem for consistent format
+            foreach (var error in validationResult.Errors)
+            {
+                ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+            }
+            // ValidationProblem returns the same Problem Details format as ValidationActionFilter
+            return ValidationProblem(ModelState);
         }
-
-        return Ok(task);
+        
+        // No need to check if task exists - ValidateIdAndTaskExistsAttribute already verified it!
+        var task = await _taskService.UpdateTaskAsync(id, updateDto);
+        return Ok(task); // task is guaranteed to exist and be updated successfully
     }
 
     /// <summary>
@@ -149,15 +172,12 @@ public class TasksController : ControllerBase
     /// Deletes a task
     /// </summary>
     [HttpDelete("{id}")]
+    [ValidateIdAndTaskExistsAttribute]
     public async Task<ActionResult> DeleteTask(int id)
     {
-        var success = await _taskService.DeleteTaskAsync(id);
+        // No need to check if task exists - ValidateIdAndTaskExistsAttribute already verified it!
+        await _taskService.DeleteTaskAsync(id);
         
-        if (!success)
-        {
-            return NotFound(new { message = $"Task with ID {id} not found" });
-        }
-
         // NoContent() returns HTTP 204 No Content
         // This is standard for successful DELETE operations
         return NoContent();
@@ -171,6 +191,7 @@ public class TasksController : ControllerBase
     /// It's more semantic than PATCH /api/tasks/5 with { "status": "done" }
     /// </summary>
     [HttpPatch("{id}/complete")]
+    [ValidateIdAndTaskExistsAttribute]
     public async Task<ActionResult<TaskDto>> CompleteTask(int id)
     {
         var updateDto = new UpdateTaskDto
@@ -178,14 +199,9 @@ public class TasksController : ControllerBase
             Status = TaskStatus.Done
         };
 
+        // No need to check if task exists - ValidateIdAndTaskExistsAttribute already verified it!
         var task = await _taskService.UpdateTaskAsync(id, updateDto);
-        
-        if (task == null)
-        {
-            return NotFound(new { message = $"Task with ID {id} not found" });
-        }
-
-        return Ok(task);
+        return Ok(task); // task is guaranteed to exist and be updated successfully
     }
 }
 

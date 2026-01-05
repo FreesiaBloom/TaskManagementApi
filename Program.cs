@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManagementApi.Data;
 using TaskManagementApi.Services;
+using TaskManagementApi.Validators;
+using TaskManagementApi.Models;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,8 +14,18 @@ var builder = WebApplication.CreateBuilder(args);
 // This is like configuring providers in Angular or setting up your container in Node.js
 // Everything you add here will be available through dependency injection
 
-// Add Controllers
-builder.Services.AddControllers();
+// Add Controllers with global ValidationActionFilter for consistent error formatting
+builder.Services.AddControllers(options =>
+{
+    // This applies ValidationActionFilter to all controller actions
+    // It will automatically return Problem Details format for all validation errors
+    options.Filters.Add<ValidationActionFilter>();
+});
+
+// Add FluentValidation - validators are injected for manual validation in controllers  
+builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskDtoValidator>();
+// Note: No AddFluentValidationAutoValidation() - we use manual validation to support async rules
+// ValidationActionFilter handles consistent Problem Details formatting for all validation errors
 
 // Add Swagger/OpenAPI for API documentation
 // Swagger generates interactive API docs at /swagger

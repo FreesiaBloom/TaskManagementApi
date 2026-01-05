@@ -64,6 +64,9 @@ public class TaskService : ITaskService
 
     public async Task<TaskDto> CreateTaskAsync(CreateTaskDto createDto)
     {
+        // Business logic validation now handled in FluentValidation validators
+        // This keeps the service focused on data operations
+
         // Map DTO to entity
         var task = new TaskItem
         {
@@ -90,6 +93,9 @@ public class TaskService : ITaskService
         var task = await _context.Tasks.FindAsync(id);
         if (task == null)
             return null;
+
+        // Business logic validation now handled in FluentValidation validators
+        // This keeps the service focused on data operations
 
         // Only update fields that were provided (not null)
         if (updateDto.Title != null)
