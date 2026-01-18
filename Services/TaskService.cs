@@ -21,6 +21,7 @@ public interface ITaskService
     Task<bool> DeleteTaskAsync(int id);
     Task<IEnumerable<TaskDto>> GetTasksByStatusAsync(TaskStatus status);
     Task<IEnumerable<TaskDto>> GetTasksByPriorityAsync(Priority priority);
+    Task<IEnumerable<TaskDto>> GetTasksByTitleAsync(string term);
 }
 
 /// <summary>
@@ -148,6 +149,18 @@ public class TaskService : ITaskService
     {
         return await _context.Tasks
             .Where(t => t.Priority == priority)
+            .Select(t => MapToDto(t))
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<TaskDto>> GetTasksByTitleAsync(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return await GetAllTasksAsync();
+        }
+        return await _context.Tasks
+            .Where(t => t.Title.ToLower().Contains(title.ToLower()))
             .Select(t => MapToDto(t))
             .ToListAsync();
     }

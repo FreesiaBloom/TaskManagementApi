@@ -90,6 +90,14 @@ public class TasksController : ControllerBase
         var task = await _taskService.GetTasksByPriorityAsync(priority);
         return Ok(task);
     }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<IEnumerable<TaskDto>>> GetTasksByTitle(string? q = null)
+    {
+        var tasks = await _taskService.GetTasksByTitleAsync(q ?? string.Empty);
+        return Ok(tasks);
+    }
+
     /// <summary>
     /// POST /api/tasks
     /// Creates a new task
